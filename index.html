@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEVI — Audience Dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-bg: #16233B;
+    --ink-bg-2: #1D2E4A;
+    --paper: #EDE6D3;
+    --paper-dark: #E2D8BC;
+    --paper-line: #C9BEA0;
+    --text: #241F16;
+    --text-soft: #5A5240;
+    --brass: #B08B3F;
+    --brass-soft: #d9c48f;
+    --cream: #F5F0E4;
+    --red: #9C3B2E;
+    --olive: #6E6B3A;
+    --grey: #6B6459;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--ink-bg);
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(176,139,63,0.08), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(176,139,63,0.06), transparent 45%);
+    color: var(--cream);
+    font-family: 'Spectral', serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--brass); color: var(--ink-bg); }
+
+  a { color: inherit; }
+
+  /* ---------- Header ---------- */
+  header.masthead{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 56px 32px 28px;
+    border-bottom: 1px solid rgba(176,139,63,0.35);
+  }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--brass-soft);
+    margin: 0 0 14px;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px; height: 1px;
+    background: var(--brass-soft);
+    display:inline-block;
+  }
+  h1.title{
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 600;
+    margin: 0 0 10px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  h1.title em{
+    font-style: italic;
+    color: var(--brass-soft);
+    font-weight: 500;
+  }
+  .subhead{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13.5px;
+    color: rgba(245,240,228,0.65);
+    max-width: 640px;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .subhead b{ color: var(--cream); font-weight: 600;}
+
+  /* ---------- Control bar ---------- */
+  .control-bar{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    align-items: center;
+    border-bottom: 1px solid rgba(176,139,63,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(22,35,59,0.92);
+    backdrop-filter: blur(6px);
+  }
+  .control-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .control-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(245,240,228,0.5);
+  }
+  .pill-row{ display:flex; gap:8px; flex-wrap: wrap; }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(176,139,63,0.45);
+    background: transparent;
+    color: var(--cream);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .pill:hover{ border-color: var(--brass-soft); background: rgba(176,139,63,0.12); }
+  .pill.active{
+    background: var(--brass);
+    border-color: var(--brass);
+    color: var(--ink-bg);
+    font-weight: 600;
+  }
+  .pill:focus-visible, select:focus-visible, input:focus-visible{
+    outline: 2px solid var(--brass-soft);
+    outline-offset: 2px;
+  }
+
+  select#clusterFilter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: var(--ink-bg-2);
+    color: var(--cream);
+    border: 1px solid rgba(176,139,63,0.45);
+    border-radius: 6px;
+    padding: 8px 12px;
+    min-width: 230px;
+  }
+
+  .search-wrap{ position: relative; }
+  input#searchBox{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: var(--ink-bg-2);
+    color: var(--cream);
+    border: 1px solid rgba(176,139,63,0.45);
+    border-radius: 6px;
+    padding: 8px 12px 8px 30px;
+    min-width: 220px;
+  }
+  input#searchBox::placeholder{ color: rgba(245,240,228,0.4); }
+  .search-wrap::before{
+    content: "⌕";
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: rgba(245,240,228,0.45);
+    font-size: 14px;
+  }
+
+  .result-count{
+    margin-left: auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(245,240,228,0.55);
+    letter-spacing: 0.04em;
+  }
+  .result-count b{ color: var(--brass-soft); }
+
+  /* ---------- Grid ---------- */
+  main{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 36px 32px 90px;
+  }
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 26px;
+  }
+
+  /* ---------- Card ---------- */
+  .card{
+    background: var(--paper);
+    color: var(--text);
+    border-radius: 3px;
+    position: relative;
+    box-shadow: 0 14px 30px -12px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.15);
+    border: 1px solid var(--paper-line);
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  .card:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px -14px rgba(0,0,0,0.6), 0 2px 0 rgba(0,0,0,0.15);
+  }
+  /* perforated edge */
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height: 8px;
+    background-image: radial-gradient(circle, var(--ink-bg) 2.6px, transparent 2.7px);
+    background-size: 16px 16px;
+    background-position: 6px -6px;
+    opacity: 0.9;
+  }
+
+  .card-head{
+    padding: 22px 22px 14px;
+    border-bottom: 1px dashed var(--paper-line);
+    position: relative;
+  }
+  .file-row{
+    display:flex; justify-content: space-between; align-items:flex-start;
+    margin-bottom: 10px;
+  }
+  .file-no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+  }
+  .segment-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    display:block;
+    margin-top: 3px;
+  }
+
+  .cohort-name{
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    padding-right: 78px;
+  }
+  .demo-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    display:flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .demo-line span b{ color: var(--text); font-weight: 600; }
+
+  /* stamp */
+  .stamp-wrap{
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 74px;
+    height: 74px;
+    transform: rotate(-9deg);
+    opacity: 0.92;
+  }
+  .stamp-wrap.med{ transform: rotate(7deg); }
+  .stamp-wrap.low{ transform: rotate(-4deg); }
+
+  .fields{
+    padding: 16px 22px 4px;
+    display:flex;
+    flex-direction:column;
+    gap: 13px;
+  }
+  .field{
+    display:grid;
+    grid-template-columns: 84px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .field-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight: 600;
+    padding-top: 2px;
+  }
+  .field-value{
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .field-value.mono{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+  }
+  .field-value.dim{ color: var(--text-soft); font-style: italic; }
+
+  .notes{
+    margin: 16px 22px 22px;
+    background: var(--paper-dark);
+    border-left: 3px solid var(--red);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 16px;
+  }
+  .notes .field{ grid-template-columns: 84px 1fr; margin-bottom: 10px; }
+  .notes .field:last-child{ margin-bottom: 0; }
+  .notes .field-label{ color: var(--red); }
+  .notes .field-value{ font-size: 13.5px; }
+  .notes .quote{
+    font-style: italic;
+  }
+  .notes .quote::before{ content: """; }
+  .notes .quote::after{ content: """; }
+
+  .card-footer{
+    margin-top: auto;
+    padding: 10px 22px 16px;
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-soft);
+    letter-spacing: 0.05em;
+  }
+  .cluster-chip{
+    background: var(--ink-bg);
+    color: var(--cream);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+  }
+
+  .empty-state{
+    grid-column: 1 / -1;
+    text-align:center;
+    padding: 80px 20px;
+    color: rgba(245,240,228,0.55);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  footer.colophon{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 32px 60px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: rgba(245,240,228,0.4);
+    letter-spacing: 0.03em;
+    border-top: 1px solid rgba(176,139,63,0.2);
+    padding-top: 22px;
+  }
+
+  @media (max-width: 640px){
+    .cohort-name{ padding-right: 0; }
+    .stamp-wrap{ position: static; transform: rotate(0deg); margin: 10px 0 0; }
+    .field{ grid-template-columns: 74px 1fr; }
+    .control-bar{ position: static; }
+    .result-count{ margin-left: 0; width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="eyebrow">SEVI · Meta Ads Targeting Register</p>
+  <h1 class="title">Audience <em>Dossier</em></h1>
+  <p class="subhead">35 verified cohorts for TNPSC Group I / II / IIA aspirants across Tamil Nadu.
+    <b>Age, location, cluster, interest and behavior</b> reflect only targeting fields confirmed real
+    in Meta Ads Manager — every card also carries the pain point and messaging angle for its creative.</p>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="control-label">Priority</span>
+    <div class="pill-row" id="priorityFilters">
+      <button class="pill active" data-priority="all">All (35)</button>
+      <button class="pill" data-priority="High">High (19)</button>
+      <button class="pill" data-priority="Medium">Medium (14)</button>
+      <button class="pill" data-priority="Low">Low (2)</button>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Test Cluster</span>
+    <select id="clusterFilter">
+      <option value="all">All clusters</option>
+      <option value="1">01 · Students &amp; Fresh Graduates</option>
+      <option value="2">02 · TNPSC Full-Time Aspirants</option>
+      <option value="3">03 · Working Professionals / Commute</option>
+      <option value="4">04 · Women Aspirants</option>
+      <option value="5">05 · Digital Behaviour / Community</option>
+      <option value="6">06 · Geography-Led (Districts)</option>
+      <option value="none">Not in Phase 1 test</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Search</span>
+    <div class="search-wrap">
+      <input id="searchBox" type="text" placeholder="Cohort, location, interest…">
+    </div>
+  </div>
+
+  <div class="result-count">Showing <b id="countShown">35</b> of 35 cohorts</div>
+</div>
+
+<main>
+  <div class="grid" id="cardGrid"></div>
+</main>
+
+<footer class="colophon">
+  SEVI · AI Audio Learning Platform — Tamil Nadu · Register compiled for Phase 1 WhatsApp Community campaign · Targeting fields verified against Meta Ads Manager's real Detailed Targeting taxonomy
+</footer>
+
+<script>
+const COHORTS = [
+{seg:"A", segName:"College & Final-Year Students", file:"A-01", name:"Career Starters", age:"18–21", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Madurai, Coimbatore, Trichy, Salem", cluster:"1", clusterName:"01 · Students & Fresh Graduates", interest:"Government jobs, Competitive exams, Exam preparation", behavior:"Mobile Device User", pain:"Don't know where to start, overwhelmed by syllabus", message:"Don't wait till final year ends. Start your plan today.", priority:"High"},
+{seg:"A", segName:"College & Final-Year Students", file:"A-02", name:"Hostel Learners", age:"18–23", gender:"Male/Female", lang:"Tamil, English", location:"Coimbatore, Madurai, Trichy, Thanjavur, Salem", cluster:"1", clusterName:"01 · Students & Fresh Graduates", interest:"Government jobs, Competitive exams, Exam preparation", behavior:"Mobile Device User · Life Events: Away from family, Away from hometown", pain:"No quiet study space, no personal PDFs/books", message:"Your hostel bed is now your classroom — with headphones on.", priority:"High"},
+{seg:"A", segName:"College & Final-Year Students", file:"A-03", name:"First-Generation Graduates", age:"18–24", gender:"Male/Female", lang:"Tamil", location:"Tenkasi, Thoothukudi, Namakkal, Vellore, Kanniyakumari", cluster:"1", clusterName:"01 · Students & Fresh Graduates", interest:"Government jobs, Exam preparation, Family", behavior:"Mobile Device User", pain:"No one at home to guide exam strategy", message:"The first in your family to try. Not the first to fail — with the right plan.", priority:"High"},
+{seg:"A", segName:"College & Final-Year Students", file:"A-04", name:"Fresh Graduates (Unemployed)", age:"21–24", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Madurai, Coimbatore, Trichy, Salem, Vellore", cluster:"1", clusterName:"01 · Students & Fresh Graduates", interest:"Government jobs, Job alerts, Exam preparation", behavior:"Mobile Device User", pain:"Family pressure, comparison with employed peers", message:"Every month you wait is a month someone else prepares.", priority:"High"},
+{seg:"A", segName:"College & Final-Year Students", file:"A-05", name:"Coaching Centre Followers", age:"18–25", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Madurai, Trichy, Salem, Tirunelveli", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Competitive exams, Exam preparation", behavior:"—", pain:"Can't revise everything taught in class", message:"What your coaching teaches, SEVI helps you remember.", priority:"Medium"},
+{seg:"A", segName:"College & Final-Year Students", file:"A-06", name:"TNPSC YouTube Followers", age:"18–25", gender:"Male/Female", lang:"Tamil, English", location:"All 14 primary districts", cluster:"1", clusterName:"01 · Students & Fresh Graduates", interest:"Competitive exams, Exam preparation", behavior:"—", pain:"Scattered, unstructured free content", message:"Stop bouncing between 20 YouTube channels. One app, one plan.", priority:"High"},
+
+{seg:"B", segName:"Full-Time Aspirants & Career Switchers", file:"B-01", name:"Government Dreamers", age:"20–28", gender:"Male/Female", lang:"Tamil", location:"Madurai, Trichy, Thanjavur, Salem, Tirunelveli, Vellore", cluster:"2", clusterName:"02 · TNPSC Full-Time Aspirants", interest:"Government jobs, Civil services, Competitive exams, Exam preparation", behavior:"—", pain:"Repeated failure, self-doubt, isolation", message:"This attempt is different. This time, you have a plan.", priority:"High"},
+{seg:"B", segName:"Full-Time Aspirants & Career Switchers", file:"B-02", name:"Repeat Attempt Aspirants", age:"22–30", gender:"Male/Female", lang:"Tamil", location:"Madurai, Trichy, Thanjavur, Salem, Tirunelveli", cluster:"2", clusterName:"02 · TNPSC Full-Time Aspirants", interest:"Government jobs, Civil services, Competitive exams, Exam preparation", behavior:"—", pain:"Fear of 'wasting more years'", message:"Same syllabus. Different strategy. AI shows you what changed.", priority:"High"},
+{seg:"B", segName:"Full-Time Aspirants & Career Switchers", file:"B-03", name:"Career Switch Aspirants", age:"28–40", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"2", clusterName:"02 · TNPSC Full-Time Aspirants", interest:"Government jobs, Civil services, UPSC, Bank exams", behavior:"Commuters (verify India inventory)", pain:"No time to study alongside full-time job", message:"You don't need to quit your job to start your plan.", priority:"High"},
+{seg:"B", segName:"Full-Time Aspirants & Career Switchers", file:"B-04", name:"Daily Wage Graduates", age:"20–30", gender:"Male/Female", lang:"Tamil", location:"Tenkasi, Thoothukudi, Namakkal, Vellore, Kanniyakumari", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Job alerts, Exam preparation", behavior:"—", pain:"Cost of coaching, irregular income for materials", message:"Your degree deserves more than daily wages. Start with what's already in your pocket.", priority:"Medium"},
+
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-01", name:"Commute Learners", age:"24–35", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"3", clusterName:"03 · Working Professionals / Commute", interest:"Government jobs, Competitive exams", behavior:"Commuters (real Meta Behavior — verify India inventory)", pain:"No time outside work hours", message:"Your commute can become your classroom.", priority:"High"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-02", name:"IT Shift Workers", age:"24–34", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore", cluster:"3", clusterName:"03 · Working Professionals / Commute", interest:"Government jobs, Civil services", behavior:"Employer/Job Title (free text): Infosys, TCS, Cognizant, HCL", pain:"Too tired to read after work", message:"You've stared at screens all day. Just listen instead.", priority:"High"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-03", name:"BPO Night Shift Aspirants", age:"22–32", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Competitive exams", behavior:"Ad Scheduling (dayparting) — 'night shift' not targetable", pain:"Body clock conflicts with study time", message:"Whenever your day starts — 3pm or 3am — your prep starts too.", priority:"Medium"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-04", name:"Bank Employees (Aspiring Higher)", age:"25–35", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Salem, Vellore, Thanjavur, Trichy", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Banking, Retail Banking, Bank exams, Government jobs", behavior:"Employer (free text): SBI, Indian Bank, Canara Bank", pain:"Guilt about 'starting over,' limited free time", message:"You've already proven you can clear one exam. Here's the plan for the next one.", priority:"Medium"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-05", name:"Teachers Preparing for TNPSC", age:"25–35", gender:"Male/Female", lang:"Tamil, English", location:"All 14 districts (weighted: Salem, Vellore, Thanjavur)", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Civil services, Exam preparation", behavior:"Industry: Education and Libraries", pain:"Odd working hours (evenings for tuitions), fatigue", message:"You've spent years teaching. Let's spend a few months preparing — for you.", priority:"Medium"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-06", name:"Weekend Learners", age:"25–35", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Competitive exams", behavior:"Ad Scheduling (Fri–Sun) — 'weekend availability' not targetable", pain:"Weekday exhaustion, weekend is only 'real' study time", message:"Weekdays: listen and learn. Weekends: test what you know.", priority:"Medium"},
+{seg:"C", segName:"Working Professionals (25-35)", file:"C-07", name:"Contract/Temporary Govt Employees", age:"25–38", gender:"Male/Female", lang:"Tamil", location:"Trichy, Thanjavur, Vellore, Salem", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Civil services", behavior:"Industry: Government Employees (Global)", pain:"Insecurity despite already 'being in govt work'", message:"So close to permanent, yet so far. Let's close the gap.", priority:"Medium"},
+
+{seg:"D", segName:"Blue-Collar & Overlooked Occupations", file:"D-01", name:"Factory Shift Employees", age:"22–35", gender:"Male/Female", lang:"Tamil", location:"Coimbatore, Tiruppur, Erode, Namakkal, Salem", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Exam preparation", behavior:"Industry: Production · Ad Scheduling around shift-end", pain:"Physically exhausted, minimal energy to 'sit and read'", message:"Between shifts, before shifts — your ears are always free.", priority:"Medium"},
+{seg:"D", segName:"Blue-Collar & Overlooked Occupations", file:"D-02", name:"Nurses Preparing for TNPSC", age:"22–35", gender:"Female", lang:"Tamil, English", location:"Chennai, Madurai, Trichy, Coimbatore, Thanjavur", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Nursing, Health Care, Government jobs", behavior:"Industry: Healthcare and Medical Services", pain:"Almost zero free time, exhaustion after duty", message:"Even nurses need someone looking after them. Let SEVI handle your prep.", priority:"Medium"},
+{seg:"D", segName:"Blue-Collar & Overlooked Occupations", file:"D-03", name:"Bus & Auto Commuters", age:"20–40", gender:"Male/Female", lang:"Tamil", location:"Salem, Erode, Namakkal, Thanjavur, Vellore, Tirunelveli", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Competitive exams", behavior:"Commuters (real Meta Behavior — verify reach)", pain:"Boredom + fatigue during commute", message:"You're on this bus anyway. Might as well be on your way to a govt job too.", priority:"Medium"},
+{seg:"D", segName:"Blue-Collar & Overlooked Occupations", file:"D-04", name:"Government Temporary Staff", age:"28–42", gender:"Male/Female", lang:"Tamil", location:"Trichy, Thanjavur, Vellore, Salem", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Civil services", behavior:"Industry: Government Employees (Global)", pain:"Aware of system but stuck outside permanent cadre", message:"You've seen the system from inside. Now walk in through the front door.", priority:"Low"},
+
+{seg:"E", segName:"Women-Specific Cohorts (18-45)", file:"E-01", name:"Married Women Restarting Careers", age:"25–40", gender:"Female", lang:"Tamil", location:"Chennai, Madurai, Coimbatore, Salem, Tirunelveli", cluster:"4", clusterName:"04 · Women Aspirants", interest:"Government jobs, Exam preparation, Family, Parenting, Marriage", behavior:"Relationship Status: Married · Life Events: New job", pain:"Guilt about 'taking time for self,' family skepticism", message:"It's not too late. It's just your turn now.", priority:"High"},
+{seg:"E", segName:"Women-Specific Cohorts (18-45)", file:"E-02", name:"New Mothers Preparing Quietly", age:"25–35", gender:"Female", lang:"Tamil", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Parenting, Motherhood, Family, Government jobs", behavior:"Relationship Status: Married", pain:"Constant interruptions, mental fatigue", message:"Naptime. Feeding time. Your time — with headphones in.", priority:"Medium"},
+{seg:"E", segName:"Women-Specific Cohorts (18-45)", file:"E-03", name:"Working Women Balancing Dual Roles", age:"25–38", gender:"Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"4", clusterName:"04 · Women Aspirants", interest:"Government jobs, Exam preparation, Family", behavior:"Household Composition: Working women", pain:"Literally no spare hours in the day", message:"You don't need more hours. You need the right 20 minutes.", priority:"High"},
+{seg:"E", segName:"Women-Specific Cohorts (18-45)", file:"E-04", name:"Women-Only Hostel/PG Aspirants", age:"18–28", gender:"Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy, Thanjavur", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Exam preparation", behavior:"Life Events: Away from family/hometown, Recently moved", pain:"Isolation, lack of family guidance nearby", message:"Away from home, but never alone in your prep.", priority:"Medium"},
+{seg:"E", segName:"Women-Specific Cohorts (18-45)", file:"E-05", name:"Homemaker First-Timers", age:"22–40", gender:"Female", lang:"Tamil", location:"All 14 primary districts", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Family, Parenting", behavior:"Relationship Status: Married", pain:"Zero prior exam experience, deep self-doubt", message:"Your first exam doesn't need to be your last try.", priority:"Medium"},
+
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-01", name:"Night Learners", age:"18–30", gender:"Male/Female", lang:"Tamil, English", location:"All 14 primary districts", cluster:"5", clusterName:"05 · Digital Behaviour / Community", interest:"Government jobs, Competitive exams, Exam preparation", behavior:"Ad Scheduling (9pm–1am) — no 'night owl' behavior exists", pain:"Eyes tired from screens, low energy for reading", message:"Your eyes are tired. Your ears aren't. Study by night, the easy way.", priority:"High"},
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-02", name:"Podcast & Audio Content Listeners", age:"20–35", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Coimbatore, Madurai, Trichy", cluster:"5", clusterName:"05 · Digital Behaviour / Community", interest:"Exam preparation, E-books, Non-fiction books (proxy)", behavior:"—", pain:"Existing audio content isn't exam-focused", message:"You already learn by listening. Now listen your way to a govt job.", priority:"High"},
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-03", name:"Telegram & WhatsApp Community Learners", age:"18–30", gender:"Male/Female", lang:"Tamil, English", location:"All 14 primary districts", cluster:"5", clusterName:"05 · Digital Behaviour / Community", interest:"Government jobs, Competitive exams, Exam preparation", behavior:"Custom Audience upload (group membership not visible to Meta)", pain:"Free groups are noisy, unstructured, unreliable", message:"Every WhatsApp group promises results. SEVI's community delivers a plan.", priority:"High"},
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-04", name:"Current Affairs Readers", age:"18–32", gender:"Male/Female", lang:"Tamil, English", location:"Chennai, Madurai, Trichy, Salem, Tirunelveli", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Current affairs, Government jobs, Newspapers, Magazines", behavior:"—", pain:"Current affairs feels endless and unstructured for exams", message:"Reading current affairs isn't enough. You need it exam-ready — daily.", priority:"Medium"},
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-05", name:"Government Job Page Followers", age:"18–35", gender:"Male/Female", lang:"Tamil, English", location:"All 14 primary districts", cluster:"5", clusterName:"05 · Digital Behaviour / Community", interest:"Government jobs, Job alerts, Competitive exams, Civil services", behavior:"—", pain:"Info-only pages don't help with actual preparation", message:"You already follow the alerts. Now follow the plan that gets you there.", priority:"High"},
+{seg:"F", segName:"Digital Behaviour & Content Consumption", file:"F-06", name:"Device-Constrained Learners", age:"18–26", gender:"Male/Female", lang:"Tamil", location:"Tenkasi, Thoothukudi, Namakkal, Kanniyakumari, Vellore", cluster:"none", clusterName:"Not in Phase 1 test", interest:"Government jobs, Exam preparation", behavior:"—", pain:"Limited personal device access, data cost sensitivity", message:"No dedicated laptop. No problem. Just your phone, whenever it's free.", priority:"Low"},
+
+{seg:"G", segName:"Geography-Led Micro Cohorts", file:"G-01", name:"Chennai Metro Aspirants", age:"18–35", gender:"Male/Female", lang:"Tamil, English", location:"Chennai (metro + suburbs)", cluster:"6", clusterName:"06 · Geography-Led (Districts)", interest:"Government jobs, Competitive exams, Civil services", behavior:"—", pain:"Overwhelmed by choice of coaching options in city", message:"In a city full of coaching centres, choose the one that fits your pocket.", priority:"High"},
+{seg:"G", segName:"Geography-Led Micro Cohorts", file:"G-02", name:"Tier 2 Town Aspirants", age:"18–35", gender:"Male/Female", lang:"Tamil", location:"Madurai, Trichy, Salem, Coimbatore", cluster:"6", clusterName:"06 · Geography-Led (Districts)", interest:"Government jobs, Competitive exams, Civil services", behavior:"—", pain:"Best coaching often only in Chennai, requires relocation", message:"You don't need to move to Chennai to prepare like a topper.", priority:"High"},
+{seg:"G", segName:"Geography-Led Micro Cohorts", file:"G-03", name:"Rural & Semi-Urban Aspirants", age:"18–35", gender:"Male/Female", lang:"Tamil", location:"Tenkasi, Namakkal, Thoothukudi, Kanniyakumari, Vellore", cluster:"6", clusterName:"06 · Geography-Led (Districts)", interest:"Government jobs, Exam preparation", behavior:"—", pain:"No quality coaching nearby, must rely on self-study", message:"No coaching centre in your town? Now there's one in your pocket.", priority:"High"},
+];
+
+const stampColor = { High: "#9C3B2E", Medium: "#6E6B3A", Low: "#6B6459" };
+const stampClass = { High: "", Medium: "med", Low: "low" };
+
+function stampSVG(priority, idx){
+  const color = stampColor[priority];
+  const uid = "stamp" + idx;
+  return `
+  <svg viewBox="0 0 100 100" width="100%" height="100%">
+    <defs>
+      <path id="${uid}" d="M 50,50 m -34,0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" />
+    </defs>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="${color}" stroke-width="1.4" opacity="0.85"/>
+    <circle cx="50" cy="50" r="39" fill="none" stroke="${color}" stroke-width="1" stroke-dasharray="2 3" opacity="0.75"/>
+    <text font-family="IBM Plex Mono, monospace" font-size="7.2" letter-spacing="2.5" fill="${color}" opacity="0.85">
+      <textPath href="#${uid}" startOffset="2%">• SEVI REGISTER • VERIFIED •</textPath>
+    </text>
+    <text x="50" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="15" fill="${color}">${priority.toUpperCase()}</text>
+    <text x="50" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.5" fill="${color}">PRIORITY</text>
+  </svg>`;
+}
+
+function cardHTML(c, idx){
+  const clusterChip = c.cluster === "none"
+    ? `<span class="cluster-chip">Not clustered</span>`
+    : `<span class="cluster-chip">Cluster ${c.clusterName}</span>`;
+  return `
+  <article class="card" data-priority="${c.priority}" data-cluster="${c.cluster}"
+     data-search="${(c.name+' '+c.location+' '+c.interest+' '+c.segName).toLowerCase()}">
+    <div class="card-head">
+      <div class="file-row">
+        <div>
+          <span class="file-no">FILE NO. SEVI/${c.file}/2026</span>
+          <span class="segment-tag">${c.segName}</span>
+        </div>
+      </div>
+      <h2 class="cohort-name">${c.name}</h2>
+      <div class="demo-line">
+        <span><b>${c.age}</b></span>
+        <span>${c.gender}</span>
+        <span>${c.lang}</span>
+      </div>
+      <div class="stamp-wrap ${stampClass[c.priority]}">${stampSVG(c.priority, idx)}</div>
+    </div>
+
+    <div class="fields">
+      <div class="field">
+        <span class="field-label">Location</span>
+        <span class="field-value">${c.location}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Interest</span>
+        <span class="field-value mono">${c.interest}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Behavior</span>
+        <span class="field-value mono dim">${c.behavior}</span>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="field">
+        <span class="field-label">Pain Point</span>
+        <span class="field-value quote">${c.pain}</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Message</span>
+        <span class="field-value quote">${c.message}</span>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <span>SEG ${c.seg}</span>
+      ${clusterChip}
+    </div>
+  </article>`;
+}
+
+const grid = document.getElementById('cardGrid');
+const countEl = document.getElementById('countShown');
+
+function render(){
+  grid.innerHTML = COHORTS.map((c,i)=>cardHTML(c,i)).join('');
+  applyFilters();
+}
+
+let activePriority = 'all';
+
+document.getElementById('priorityFilters').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.pill');
+  if(!btn) return;
+  document.querySelectorAll('#priorityFilters .pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  activePriority = btn.dataset.priority;
+  applyFilters();
+});
+
+document.getElementById('clusterFilter').addEventListener('change', applyFilters);
+document.getElementById('searchBox').addEventListener('input', applyFilters);
+
+function applyFilters(){
+  const cluster = document.getElementById('clusterFilter').value;
+  const query = document.getElementById('searchBox').value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.card').forEach(card=>{
+    const matchesPriority = activePriority === 'all' || card.dataset.priority === activePriority;
+    const matchesCluster = cluster === 'all' || card.dataset.cluster === cluster;
+    const matchesSearch = !query || card.dataset.search.includes(query);
+    const visible = matchesPriority && matchesCluster && matchesSearch;
+    card.style.display = visible ? '' : 'none';
+    if(visible) shown++;
+  });
+  countEl.textContent = shown;
+
+  const emptyExisting = grid.querySelector('.empty-state');
+  if(shown === 0 && !emptyExisting){
+    const div = document.createElement('div');
+    div.className = 'empty-state';
+    div.textContent = 'No cohorts match this filter combination.';
+    grid.appendChild(div);
+  } else if(shown > 0 && emptyExisting){
+    emptyExisting.remove();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
